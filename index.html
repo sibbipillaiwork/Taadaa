@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Taadaa — Daily Routine &amp; Habit Tracker</title>
+  <meta name="description" content="Taadaa — order · rhythm · steady progress. A minimal, glassmorphic daily routine and habit tracker." />
+
+  <!-- PWA / Mobile Web App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Taadaa" />
+  <meta name="application-name" content="Taadaa" />
+  <meta name="theme-color" content="#0D0B14" id="theme-color-meta" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" id="apple-touch-icon-link" href="./assets/icon-180.png" />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- Pre-paint theme initialization to prevent flash -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('taadaa_state_v1') || localStorage.getItem('tada_state_v1') || localStorage.getItem('krama_state_v1');
+        var theme = 'dark';
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && (parsed.settings.theme === 'light' || parsed.settings.theme === 'dark')) {
+            theme = parsed.settings.theme;
+          }
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('theme-color-meta');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#F4F2FA' : '#0D0B14');
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="desktop-stage">
+    <div class="device-shell" id="device-shell">
+      <div class="ambient-backdrop" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+        <div class="ambient-orb orb-3"></div>
+      </div>
+
+      <!-- Splash Screen (1.4s initial loader) -->
+      <div class="splash-screen" id="splash-screen" aria-live="polite">
+        <div class="splash-ambient" aria-hidden="true"></div>
+        <div class="splash-content">
+          <div class="splash-logo-wrap" id="splash-logo-wrap"></div>
+          <h1 class="splash-wordmark">Taadaa</h1>
+          <p class="splash-subtitle">order · rhythm · steady progress</p>
+          <div class="splash-shimmer-track" aria-hidden="true">
+            <div class="splash-shimmer-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main App Mount -->
+      <div class="app-root" id="app-root"></div>
+
+      <!-- Reusable Bottom Sheet / Modal -->
+      <div class="sheet-backdrop" id="sheet-backdrop" hidden>
+        <div class="sheet-panel" id="sheet-panel" role="dialog" aria-modal="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable PDF Report Mount -->
+  <div id="print-report-root" class="print-report-root" aria-hidden="true"></div>
+
+  <script defer src="./js/icons.js"></script>
+  <script defer src="./js/store.js"></script>
+  <script defer src="./js/confetti.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
