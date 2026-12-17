@@ -22,13 +22,9 @@
     animateScreen: true,
     onboardingName: '',
     onboardingGoals: [],
-    onboardingEmoji: '',
-    onboardingEmojiOpen: false,
     onboardingCustomTitle: '',
     onboardingError: '',
     settingsFocusDraft: '',
-    routineEmoji: '',
-    routineEmojiOpen: false,
     routineCustomTitle: '',
     calendarYear: now.getFullYear(),
     calendarMonth: now.getMonth(),
@@ -46,49 +42,6 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
-  }
-
-  function pickLatestGrapheme(str) {
-    var trimmed = String(str || '').trim();
-    if (!trimmed) return '';
-    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
-      var seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-      var list = [];
-      var iter = seg.segment(trimmed)[Symbol.iterator]();
-      var step = iter.next();
-      while (!step.done) {
-        list.push(step.value.segment);
-        step = iter.next();
-      }
-      return list.length > 0 ? list[list.length - 1] : '';
-    }
-    var arr = Array.from(trimmed);
-    return arr.length > 0 ? arr[arr.length - 1] : '';
-  }
-
-  function bindKeyboardIconInput(inputEl, clearBtnEl, onChange) {
-    if (!inputEl) return;
-    function syncIconValue() {
-      var picked = pickLatestGrapheme(inputEl.value);
-      inputEl.value = picked;
-      if (clearBtnEl) {
-        clearBtnEl.classList.toggle('is-active', !picked);
-      }
-      onChange(picked);
-    }
-    inputEl.addEventListener('input', function (e) {
-      if (e && e.isComposing) return;
-      syncIconValue();
-    });
-    inputEl.addEventListener('compositionend', syncIconValue);
-    inputEl.addEventListener('change', syncIconValue);
-    if (clearBtnEl) {
-      clearBtnEl.addEventListener('click', function () {
-        inputEl.value = '';
-        clearBtnEl.classList.add('is-active');
-        onChange('');
-      });
-    }
   }
 
   function renderGoalMarker(emoji) {
@@ -359,7 +312,6 @@
         '<div>' +
           '<span class="field-label">Custom Goal</span>' +
           '<div class="custom-goal-row">' +
-            '<input id="ob-emoji-input" class="emoji-keyboard-input" type="text" placeholder="+" aria-label="Icon from keyboard" value="' + escapeHtml(ui.onboardingEmoji) + '" />' +
             '<input id="ob-custom-input" class="input-field" type="text" maxlength="44" placeholder="e.g., Meditate 10 mins" value="' + escapeHtml(ui.onboardingCustomTitle) + '" />' +
             '<button type="button" class="add-goal-btn" id="ob-add-custom" aria-label="Add custom goal">' + Icons.get('plus') + '</button>' +
           '</div>' +
@@ -411,12 +363,6 @@
       });
     });
 
-    bindKeyboardIconInput(
-      document.getElementById('ob-emoji-input'),
-      null,
-      function (val) { ui.onboardingEmoji = val; }
-    );
-
     var customInput = document.getElementById('ob-custom-input');
     customInput.addEventListener('input', function () {
       ui.onboardingCustomTitle = customInput.value;
@@ -425,17 +371,13 @@
     function addCustomFromOnboarding() {
       var val = ui.onboardingCustomTitle.trim();
       if (!val) return;
-      var iconEl = document.getElementById('ob-emoji-input');
-      var pickedEmoji = iconEl ? pickLatestGrapheme(iconEl.value) : ui.onboardingEmoji;
       var duplicate = ui.onboardingGoals.some(function (g) {
         return g.title.toLowerCase() === val.toLowerCase();
       });
       if (!duplicate) {
-        ui.onboardingGoals.push({ title: val, emoji: pickedEmoji });
+        ui.onboardingGoals.push({ title: val, emoji: '' });
       }
       ui.onboardingCustomTitle = '';
-      ui.onboardingEmoji = '';
-      ui.onboardingEmojiOpen = false;
       renderOnboarding();
     }
 
@@ -984,7 +926,6 @@
         '<div class="card" style="margin-bottom:16px;">' +
           '<span class="field-label">Add New Habit</span>' +
           '<div class="custom-goal-row">' +
-            '<input id="rt-emoji-input" class="emoji-keyboard-input" type="text" placeholder="+" aria-label="Icon from keyboard" value="' + escapeHtml(ui.routineEmoji) + '" />' +
             '<input id="rt-custom-input" class="input-field" type="text" maxlength="44" placeholder="Add a daily habit..." value="' + escapeHtml(ui.routineCustomTitle) + '" />' +
             '<button type="button" class="add-goal-btn" id="rt-add-btn" aria-label="Add habit">' + Icons.get('plus') + '</button>' +
           '</div>' +
@@ -1001,12 +942,6 @@
   }
 
   function bindRoutineEvents(container) {
-    bindKeyboardIconInput(
-      document.getElementById('rt-emoji-input'),
-      null,
-      function (val) { ui.routineEmoji = val; }
-    );
-
     var customInput = document.getElementById('rt-custom-input');
     customInput.addEventListener('input', function () {
       ui.routineCustomTitle = customInput.value;
@@ -1015,16 +950,9 @@
     function submitNewGoal() {
       var val = ui.routineCustomTitle.trim();
       if (!val) return;
-      var iconEl = document.getElementById('rt-emoji-input');
-      var pickedEmoji = iconEl ? pickLatestGrapheme(iconEl.value) : ui.routineEmoji;
-      if (pickedEmoji) {
-        appState.settings.showGoalIcons = true;
-      }
-      Store.addGoal(appState, val, pickedEmoji, todayKey);
+      Store.addGoal(appState, val, '', todayKey);
       Store.saveState(appState);
       ui.routineCustomTitle = '';
-      ui.routineEmoji = '';
-      ui.routineEmojiOpen = false;
       showToast('Added "' + val + '" to your routine');
       renderMainApp();
     }
@@ -1069,7 +997,6 @@
         var id = btn.getAttribute('data-edit-goal');
         var goal = appState.goals.find(function (g) { return g.id === id; });
         if (!goal) return;
-        var chosenEmoji = goal.emoji;
 
         openSheet(
           '<div class="sheet-header">' +
@@ -1077,28 +1004,15 @@
             '<button type="button" class="icon-btn" id="sheet-close-btn" aria-label="Close">' + Icons.get('x') + '</button>' +
           '</div>' +
           '<div style="display:flex;flex-direction:column;gap:12px;">' +
-            '<div class="custom-goal-row">' +
-              '<input id="edit-emoji-input" class="emoji-keyboard-input" type="text" placeholder="+" aria-label="Icon from keyboard" value="' + escapeHtml(chosenEmoji) + '" />' +
-              '<input id="edit-goal-title" class="input-field" type="text" maxlength="44" value="' + escapeHtml(goal.title) + '" />' +
-            '</div>' +
+            '<input id="edit-goal-title" class="input-field" type="text" maxlength="44" value="' + escapeHtml(goal.title) + '" />' +
             '<button type="button" class="btn-primary" id="save-edit-goal">Save Changes</button>' +
           '</div>',
           function (panel) {
             panel.querySelector('#sheet-close-btn').addEventListener('click', closeSheet);
-            bindKeyboardIconInput(
-              panel.querySelector('#edit-emoji-input'),
-              null,
-              function (val) { chosenEmoji = val; }
-            );
             panel.querySelector('#save-edit-goal').addEventListener('click', function () {
               var newTitle = panel.querySelector('#edit-goal-title').value.trim();
               if (!newTitle) return;
-              var iconEl = panel.querySelector('#edit-emoji-input');
-              var finalEmoji = iconEl ? pickLatestGrapheme(iconEl.value) : chosenEmoji;
-              if (finalEmoji) {
-                appState.settings.showGoalIcons = true;
-              }
-              Store.updateGoal(appState, id, newTitle, finalEmoji, todayKey);
+              Store.updateGoal(appState, id, newTitle, goal.emoji || '', todayKey);
               Store.saveState(appState);
               closeSheet();
               showToast('Goal updated');
@@ -1465,7 +1379,6 @@
               Store.saveState(appState);
               ui.onboardingName = '';
               ui.onboardingGoals = [];
-              ui.onboardingEmoji = '';
               ui.onboardingCustomTitle = '';
               ui.onboardingError = '';
               ui.openProfileSection = null;
