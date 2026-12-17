@@ -563,11 +563,11 @@ textarea:focus-visible {
   min-height: 38px;
   padding: 7px 13px;
   border-radius: var(--radius-pill);
-  background: var(--surface-1);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
+  background: #C6B7A2;
+  border: 1px solid #C6B7A2;
+  color: #531B24;
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -576,9 +576,9 @@ textarea:focus-visible {
 
 .quick-chip:hover,
 .focus-chip:hover {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-  background: var(--surface-2);
+  border-color: #E7D8C3;
+  color: #531B24;
+  background: #E7D8C3;
 }
 
 .quick-chip.is-selected,
@@ -729,7 +729,64 @@ textarea:focus-visible {
   justify-content: space-between;
   padding: 10px 13px;
   border-radius: var(--radius-md);
-  background: var(--surface-1);
+  background: #F3ECE2;
+  border-color: #C6B7A2;
+  color: #531B24;
+}
+
+[data-theme="light"] .selected-goal-item {
+  background: #6A2931;
+  border-color: #6A2931;
+  color: #F3ECE2;
+}
+
+.selected-goal-item .icon-btn {
+  color: #6A2931;
+}
+
+[data-theme="light"] .selected-goal-item .icon-btn {
+  color: #E7D8C3;
+}
+
+.onboarding-name-card,
+.routine-add-card {
+  background: var(--hero-bg);
+  border-color: var(--hero-border);
+  color: var(--hero-text);
+}
+
+.onboarding-name-card .field-label,
+.routine-add-card .field-label {
+  color: var(--hero-text-sub);
+}
+
+.onboarding-name-card .input-field,
+.routine-add-card .input-field {
+  background: #F3ECE2;
+  border-color: #C6B7A2;
+  color: #531B24;
+}
+
+.onboarding-name-card .input-field::placeholder,
+.routine-add-card .input-field::placeholder {
+  color: #7C5B54;
+}
+
+[data-theme="light"] .onboarding-name-card .input-field,
+[data-theme="light"] .routine-add-card .input-field {
+  background: #6A2931;
+  border-color: rgba(198, 183, 162, 0.45);
+  color: #F3ECE2;
+}
+
+[data-theme="light"] .onboarding-name-card .input-field::placeholder,
+[data-theme="light"] .routine-add-card .input-field::placeholder {
+  color: #C6B7A2;
+}
+
+.routine-add-card .add-goal-btn {
+  background: var(--hero-toggle-active-bg);
+  color: var(--hero-toggle-active-text);
 }
 
 .selected-goal-left {
@@ -1150,12 +1207,33 @@ textarea:focus-visible {
 
 /* Slim Daily Reflection Card */
 .reflection-card {
-  background: var(--surface-1);
+  background: #C6B7A2;
+  border-color: #C6B7A2;
+  color: #531B24;
   border-radius: var(--radius-xl);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.reflection-card .note-label-row {
+  color: #531B24;
+  font-weight: 600;
+}
+
+.reflection-card .note-saved-tag {
+  color: #531B24;
+}
+
+.reflection-card .note-input {
+  background: #F3ECE2;
+  border-color: rgba(83, 27, 36, 0.22);
+  color: #531B24;
+}
+
+.reflection-card .note-input::placeholder {
+  color: #7C5B54;
 }
 
 /* End-of-Day Summary Card */
@@ -1904,6 +1982,7 @@ textarea:focus-visible {
   padding: 12px 14px;
   border-radius: var(--radius-md);
   background: var(--surface-1);
+  border-left: 3px solid var(--border-strong);
   font-size: 12.5px;
   line-height: 1.45;
   color: var(--text-secondary);
@@ -1917,7 +1996,43 @@ textarea:focus-visible {
   gap: 10px;
   padding: 10px 13px;
   border-radius: var(--radius-lg);
-  background: var(--surface-1);
+  background: #F3ECE2;
+  border-color: #C6B7A2;
+  color: #531B24;
+}
+
+.routine-goal-row .icon-btn {
+  color: #6A2931;
+}
+
+.routine-goal-row .icon-btn:hover {
+  background: rgba(106, 41, 49, 0.10);
+  color: #531B24;
+}
+
+.routine-goal-row .icon-btn.is-danger:hover {
+  background: rgba(185, 28, 28, 0.12);
+  color: #B91C1C;
+}
+
+[data-theme="light"] .routine-goal-row {
+  background: #6A2931;
+  border-color: #6A2931;
+  color: #F3ECE2;
+}
+
+[data-theme="light"] .routine-goal-row .icon-btn {
+  color: #E7D8C3;
+}
+
+[data-theme="light"] .routine-goal-row .icon-btn:hover {
+  background: rgba(243, 236, 226, 0.14);
+  color: #F3ECE2;
+}
+
+[data-theme="light"] .routine-goal-row .icon-btn.is-danger:hover {
+  background: rgba(252, 165, 165, 0.16);
+  color: #FCA5A5;
 }
 
 .routine-goal-actions {
@@ -1928,7 +2043,9 @@ textarea:focus-visible {
 
 /* My Profile & Accordion Dropdowns */
 .profile-hero-card {
-  background: var(--surface-1);
+  background: var(--hero-bg);
+  border-color: var(--hero-border);
+  color: var(--hero-text);
   border-radius: var(--radius-xl);
   padding: 16px;
   display: flex;
@@ -1937,18 +2054,24 @@ textarea:focus-visible {
   margin-bottom: 14px;
 }
 
+.profile-hero-meta {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--hero-text-sub);
+}
+
 .profile-avatar {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--btn-primary-bg);
-  border: 1px solid var(--btn-primary-bg);
+  background: var(--hero-toggle-active-bg);
+  border: 1px solid var(--hero-toggle-active-bg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 20px;
   font-weight: 700;
-  color: var(--btn-primary-text);
+  color: var(--hero-toggle-active-text);
   flex-shrink: 0;
 }
 
@@ -1964,12 +2087,6 @@ textarea:focus-visible {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.profile-hero-meta {
-  margin-top: 3px;
-  font-size: 12px;
-  color: var(--text-secondary);
 }
 
 .accordion-group {

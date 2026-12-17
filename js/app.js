@@ -297,7 +297,7 @@
           '<h2>Build your daily rhythm.</h2>' +
           '<p>Enter your name and set at least 2 daily habits to get started.</p>' +
         '</div>' +
-        '<div class="card" style="display:flex;flex-direction:column;gap:10px;">' +
+        '<div class="card onboarding-name-card" style="display:flex;flex-direction:column;gap:10px;">' +
           '<div>' +
             '<label class="field-label" for="ob-name">Your Name</label>' +
             '<input id="ob-name" class="input-field" type="text" maxlength="32" placeholder="e.g., Alex" value="' + escapeHtml(ui.onboardingName) + '" autocomplete="given-name" />' +
@@ -923,7 +923,7 @@
           'Changes apply from today onward. Past days keep their exact goal count snapshots so your monthly history stays accurate.' +
         '</div>' +
 
-        '<div class="card" style="margin-bottom:16px;">' +
+        '<div class="card routine-add-card" style="margin-bottom:16px;">' +
           '<span class="field-label">Add New Habit</span>' +
           '<div class="custom-goal-row">' +
             '<input id="rt-custom-input" class="input-field" type="text" maxlength="44" placeholder="Add a daily habit..." value="' + escapeHtml(ui.routineCustomTitle) + '" />' +
