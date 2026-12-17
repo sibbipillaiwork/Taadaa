@@ -274,15 +274,15 @@
 
     var count = ui.onboardingGoals.length;
     var hasName = ui.onboardingName.trim().length > 0;
-    var canLaunch = count >= 2;
+    var canLaunch = count >= 1;
     function getOnboardingHint(nameReady, goalCount) {
-      if (goalCount < 2) {
-        return 'Add ' + (2 - goalCount) + ' more goal' + (2 - goalCount === 1 ? '' : 's') + ' to launch (minimum 2)';
+      if (goalCount < 1) {
+        return 'Add at least 1 daily habit to launch';
       }
       if (!nameReady) {
         return 'Enter your name above to launch';
       }
-      return goalCount + ' daily habits ready · 50% daily secures your streak';
+      return goalCount + ' daily habit' + (goalCount === 1 ? '' : 's') + ' ready · 50% daily secures your streak';
     }
     var hintText = getOnboardingHint(hasName, count);
 
@@ -296,7 +296,7 @@
         '</div>' +
         '<div class="onboarding-hero">' +
           '<h2>Build your daily rhythm.</h2>' +
-          '<p>Enter your name and set at least 2 daily habits to get started.</p>' +
+          '<p>Enter your name and set at least 1 daily habit to get started.</p>' +
         '</div>' +
         '<div class="card onboarding-name-card" style="display:flex;flex-direction:column;gap:10px;">' +
           '<div>' +
@@ -405,7 +405,7 @@
         if (el) el.focus();
         return;
       }
-      if (ui.onboardingGoals.length < 2) return;
+      if (ui.onboardingGoals.length < 1) return;
       ui.onboardingError = '';
       todayKey = Store.toDateKey(new Date());
       appState.profile = {
