@@ -71,13 +71,15 @@
   }
 
   /**
-   * Maps completion ratio (0..1) across the warm Oxblood/Champagne palette.
+   * Maps completion ratio (0..1) across the Oxblood/Merlot/Taupe/Sand/Alabaster palette.
+   * Hero progress cards invert surface polarity (Sand in Dark Mode, Oxblood in Light Mode).
    */
-  function getCompletionStops(ratio) {
+  function getCompletionStops(ratio, onHeroCard) {
     var isLight = appState.settings.theme === 'light';
-    var low = isLight ? [198, 183, 162] : [198, 183, 162];   // 20%: #C6B7A2
-    var mid = isLight ? [106, 41, 49] : [231, 216, 195];     // 60%: #6A2931 (light) / #E7D8C3 (dark)
-    var high = isLight ? [83, 27, 36] : [243, 236, 226];     // 100%: #531B24 (light) / #F3ECE2 (dark)
+    var useLightStops = (isLight && onHeroCard) || (!isLight && !onHeroCard);
+    var low = useLightStops ? [198, 183, 162] : [140, 83, 90];     // 20%: #C6B7A2 vs muted wine
+    var mid = useLightStops ? [231, 216, 195] : [106, 41, 49];     // 60%: #E7D8C3 vs #6A2931
+    var high = useLightStops ? [243, 236, 226] : [83, 27, 36];     // 100%: #F3ECE2 vs #531B24
 
     var r = Math.max(0, Math.min(1, ratio));
     var startColor = lerpRgb(low, low, 0);
@@ -102,7 +104,7 @@
     document.documentElement.setAttribute('data-theme', mode);
     var meta = document.getElementById('theme-color-meta');
     if (meta) {
-      meta.setAttribute('content', mode === 'light' ? '#F3ECE2' : '#2D0F15');
+      meta.setAttribute('content', mode === 'light' ? '#F3ECE2' : '#531B24');
     }
     appState.settings.theme = mode;
     Store.saveState(appState);
@@ -452,7 +454,7 @@
 
     if (!isMtd) {
       var todayRatio = dayStats.goalCount > 0 ? Math.min(1, dayStats.completedCount / dayStats.goalCount) : 0;
-      var todayGrad = getCompletionStops(todayRatio);
+      var todayGrad = getCompletionStops(todayRatio, true);
       var todayStatusText = dayStats.isPerfect
         ? 'All habits completed today'
         : dayStats.isStreakSecured
@@ -474,7 +476,7 @@
         '</div>';
     } else {
       var mtdParts = mtdStats.mtdPercentFormatted.split('.');
-      var mtdGrad = getCompletionStops(mtdStats.mtdPercent / 100);
+      var mtdGrad = getCompletionStops(mtdStats.mtdPercent / 100, true);
       heroBodyHtml =
         '<div class="hero-pct-row">' +
           '<div class="hero-pct-value">' + mtdParts[0] + '.' + mtdParts[1] + '<span>%</span></div>' +
