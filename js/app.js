@@ -72,14 +72,11 @@
 
   /**
    * Maps completion ratio (0..1) across the Oxblood/Merlot/Taupe/Sand/Alabaster palette.
-   * Hero progress cards invert surface polarity (Sand in Dark Mode, Oxblood in Light Mode).
    */
-  function getCompletionStops(ratio, onHeroCard) {
-    var isLight = appState.settings.theme === 'light';
-    var useLightStops = (isLight && onHeroCard) || (!isLight && !onHeroCard);
-    var low = useLightStops ? [198, 183, 162] : [140, 83, 90];     // 20%: #C6B7A2 vs muted wine
-    var mid = useLightStops ? [231, 216, 195] : [106, 41, 49];     // 60%: #E7D8C3 vs #6A2931
-    var high = useLightStops ? [243, 236, 226] : [83, 27, 36];     // 100%: #F3ECE2 vs #531B24
+  function getCompletionStops(ratio, onDarkSurface) {
+    var low = onDarkSurface ? [198, 183, 162] : [140, 83, 90];     // 20%: #C6B7A2 vs muted wine
+    var mid = onDarkSurface ? [231, 216, 195] : [106, 41, 49];     // 60%: #E7D8C3 vs #6A2931
+    var high = onDarkSurface ? [243, 236, 226] : [83, 27, 36];     // 100%: #F3ECE2 vs #531B24
 
     var r = Math.max(0, Math.min(1, ratio));
     var startColor = lerpRgb(low, low, 0);
@@ -454,7 +451,7 @@
 
     if (!isMtd) {
       var todayRatio = dayStats.goalCount > 0 ? Math.min(1, dayStats.completedCount / dayStats.goalCount) : 0;
-      var todayGrad = getCompletionStops(todayRatio, true);
+      var todayGrad = getCompletionStops(todayRatio, appState.settings.theme === 'light');
       var todayStatusText = dayStats.isPerfect
         ? 'All habits completed today'
         : dayStats.isStreakSecured
@@ -476,7 +473,7 @@
         '</div>';
     } else {
       var mtdParts = mtdStats.mtdPercentFormatted.split('.');
-      var mtdGrad = getCompletionStops(mtdStats.mtdPercent / 100, true);
+      var mtdGrad = getCompletionStops(mtdStats.mtdPercent / 100, appState.settings.theme === 'light');
       heroBodyHtml =
         '<div class="hero-pct-row">' +
           '<div class="hero-pct-value">' + mtdParts[0] + '.' + mtdParts[1] + '<span>%</span></div>' +
@@ -662,7 +659,7 @@
       }
 
       var ringDelay = Math.min(day * 10, 260);
-      var ringColors = getCompletionStops(ratio);
+      var ringColors = getCompletionStops(ratio, true);
       var gradId = 'cal-grad-' + year + '-' + monthIndex + '-' + day;
       cells.push(
         '<button type="button" class="cal-ring-cell' + levelClass +
@@ -690,6 +687,10 @@
     // Selected day details
     var selKey = ui.selectedDateKey;
     var isTodaySelected = selKey === todayKey;
+    var selDateObj = Store.parseDateKey(selKey);
+    var activeWeekday = (selDateObj.getFullYear() === year && selDateObj.getMonth() === monthIndex)
+      ? selDateObj.getDay()
+      : -1;
     var selStats = Store.getDayStats(appState, selKey, todayKey);
     var selSnapIds = Object.keys(selStats.goalSnapshot || {});
     var selTaskList = [];
@@ -706,33 +707,39 @@
 
     var orderedSelTasks = sortByCompletion(selTaskList, selStats.completedIds);
     var selTasksHtml = orderedSelTasks.length > 0
-      ? '<div class="checklist-group">' +
-          orderedSelTasks.map(function (g) {
+      ? '<div class="cal-timeline">' +
+          orderedSelTasks.map(function (g, idx) {
             var done = selStats.completedIds.indexOf(g.id) !== -1;
+            var isLast = idx === orderedSelTasks.length - 1;
             var marker = renderGoalMarker(g.emoji);
+            var pillText = done ? 'Done' : (isTodaySelected ? 'Pending' : 'Missed');
+            var pillClass = done ? 'is-done' : (isTodaySelected ? 'is-pending' : 'is-missed');
+            var rowInner =
+              '<span class="cal-tl-rail">' +
+                '<span class="cal-tl-dot' + (done ? ' is-done' : '') + '">' + (done ? Icons.get('check') : '') + '</span>' +
+                (!isLast ? '<span class="cal-tl-line" aria-hidden="true"></span>' : '') +
+              '</span>' +
+              '<span class="cal-tl-body">' +
+                '<span class="cal-tl-title">' + marker + '<span>' + escapeHtml(g.title) + '</span></span>' +
+                '<span class="cal-tl-sub">' + (isTodaySelected ? 'Daily routine' : 'Recorded snapshot') + '</span>' +
+              '</span>' +
+              '<span class="cal-tl-pill ' + pillClass + '">' + pillText + '</span>';
+
             if (!isTodaySelected) {
               return (
-                '<div class="task-row is-readonly' + (done ? ' is-done' : '') + '">' +
-                  '<span class="task-left">' +
-                    marker +
-                    '<span class="task-title">' + escapeHtml(g.title) + '</span>' +
-                  '</span>' +
-                  '<span class="task-check-circle">' + Icons.get('check') + '</span>' +
+                '<div class="cal-tl-row is-readonly' + (done ? ' is-done' : '') + '">' +
+                  rowInner +
                 '</div>'
               );
             }
             return (
-              '<button type="button" class="task-row' + (done ? ' is-done' : '') + '" data-cal-toggle="' + escapeHtml(g.id) + '" aria-pressed="' + (done ? 'true' : 'false') + '">' +
-                '<span class="task-left">' +
-                  marker +
-                  '<span class="task-title">' + escapeHtml(g.title) + '</span>' +
-                '</span>' +
-                '<span class="task-check-circle">' + Icons.get('check') + '</span>' +
+              '<button type="button" class="cal-tl-row' + (done ? ' is-done' : '') + '" data-cal-toggle="' + escapeHtml(g.id) + '" aria-pressed="' + (done ? 'true' : 'false') + '">' +
+                rowInner +
               '</button>'
             );
           }).join('') +
         '</div>'
-      : '<div class="card" style="font-size:13px;color:var(--text-muted);text-align:center;">No habits logged for this day.</div>';
+      : '<div class="cal-sheet-empty">No habits logged for this day.</div>';
 
     var selBadgeText = selStats.isPerfect
       ? selStats.completedCount + ' of ' + selStats.goalCount + ' · Perfect'
@@ -740,58 +747,49 @@
         ? selStats.completedCount + ' of ' + selStats.goalCount + ' · Streak'
         : selStats.completedCount + ' of ' + selStats.goalCount + ' · ' + selStats.roundedPercent + '%';
 
+    var weekdayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    var weekdaysHtml = weekdayLabels.map(function (lbl, idx) {
+      return '<div class="cal-weekday' + (idx === activeWeekday ? ' is-active-day' : '') + '">' + lbl + '</div>';
+    }).join('');
+
     var anim = ui.animateScreen;
     return (
-      '<div class="screen-scroll' + (anim ? ' screen-enter' : '') + '">' +
-        '<div class="page-title-row">' +
-          '<h1 class="page-title">Calendar</h1>' +
-        '</div>' +
-
-        '<div class="stats-glass-bar' + (anim ? ' anim-stagger-1' : '') + '">' +
-          '<div class="stats-bar-item">' +
-            '<div class="stat-value is-accent"><span class="inline-svg">' + Icons.get('flame') + '</span><span>' + streaks.currentStreak + 'd</span></div>' +
-            '<div class="stat-label">Current Streak</div>' +
-          '</div>' +
-          '<div class="stats-bar-item">' +
-            '<div class="stat-value is-accent"><span class="inline-svg">' + Icons.get('award') + '</span><span>' + streaks.bestStreak + 'd</span></div>' +
-            '<div class="stat-label">Best Streak</div>' +
-          '</div>' +
-          '<div class="stats-bar-item">' +
-            '<div class="stat-value">' + consistency.consistentDays + '/' + consistency.elapsedDays + 'd</div>' +
-            '<div class="stat-label">This Month</div>' +
-          '</div>' +
-        '</div>' +
-
-        '<section class="calendar-card' + (anim ? ' anim-stagger-2' : '') + '" aria-label="Monthly calendar">' +
-          '<div class="cal-nav">' +
-            '<button type="button" class="icon-btn" id="cal-prev-month" aria-label="Previous month">' + Icons.get('chevronLeft') + '</button>' +
-            '<div class="cal-month-label">' + formatMonthYear(year, monthIndex) + '</div>' +
-            '<div class="cal-nav-actions">' +
-              (!isCurrentMonth ? '<button type="button" class="cal-today-btn" id="cal-jump-today">Today</button>' : '') +
-              '<button type="button" class="icon-btn" id="cal-next-month" aria-label="Next month">' + Icons.get('chevronRight') + '</button>' +
+      '<div class="screen-scroll cal-screen-scroll' + (anim ? ' screen-enter' : '') + '">' +
+        '<section class="cal-hero-zone" aria-label="Monthly calendar">' +
+          '<div class="cal-hero-top">' +
+            '<h1 class="cal-hero-title">Calendar</h1>' +
+            '<div class="cal-hero-stats">' +
+              '<span class="cal-hero-stat" title="Current streak"><span class="inline-svg">' + Icons.get('flame') + '</span>' + streaks.currentStreak + 'd</span>' +
+              '<span class="cal-hero-stat" title="Best streak"><span class="inline-svg">' + Icons.get('award') + '</span>' + streaks.bestStreak + 'd best</span>' +
+              '<span class="cal-hero-stat" title="Monthly consistency">' + consistency.consistentDays + '/' + consistency.elapsedDays + 'd</span>' +
             '</div>' +
           '</div>' +
 
-          '<div class="cal-weekdays">' +
-            '<div class="cal-weekday">Sun</div>' +
-            '<div class="cal-weekday">Mon</div>' +
-            '<div class="cal-weekday">Tue</div>' +
-            '<div class="cal-weekday">Wed</div>' +
-            '<div class="cal-weekday">Thu</div>' +
-            '<div class="cal-weekday">Fri</div>' +
-            '<div class="cal-weekday">Sat</div>' +
+          '<div class="cal-nav' + (anim ? ' anim-stagger-1' : '') + '">' +
+            '<div class="cal-month-label">' + formatMonthYear(year, monthIndex) + '</div>' +
+            '<div class="cal-nav-actions">' +
+              (!isCurrentMonth ? '<button type="button" class="cal-today-btn" id="cal-jump-today">Today</button>' : '') +
+              '<button type="button" class="cal-nav-btn" id="cal-prev-month" aria-label="Previous month">' + Icons.get('chevronLeft') + '</button>' +
+              '<button type="button" class="cal-nav-btn" id="cal-next-month" aria-label="Next month">' + Icons.get('chevronRight') + '</button>' +
+            '</div>' +
           '</div>' +
 
-          '<div class="cal-grid">' + cells.join('') + '</div>' +
+          '<div class="cal-weekdays">' + weekdaysHtml + '</div>' +
+
+          '<div class="cal-grid' + (anim ? ' anim-stagger-2' : '') + '">' + cells.join('') + '</div>' +
 
           '<div class="cal-legend">' +
             '<span class="legend-item"><span>20%</span><span class="legend-gradient-pill" aria-hidden="true"></span><span>100%</span></span>' +
           '</div>' +
         '</section>' +
 
-        '<section class="day-detail-section' + (anim ? ' anim-stagger-3' : '') + '" aria-label="Selected day snapshot">' +
+        '<section class="cal-sheet-zone' + (anim ? ' anim-stagger-3' : '') + '" aria-label="Selected day snapshot">' +
+          '<div class="cal-sheet-handle" aria-hidden="true"></div>' +
           '<div class="day-detail-top">' +
-            '<div class="day-detail-date">' + formatDisplayDate(selKey) + (!isTodaySelected ? ' <span class="view-only-tag">View only</span>' : '') + '</div>' +
+            '<div>' +
+              '<div class="day-detail-date">' + (isTodaySelected ? 'Today' : formatDisplayDate(selKey)) + (!isTodaySelected ? ' <span class="view-only-tag">View only</span>' : '') + '</div>' +
+              (isTodaySelected ? '<div class="day-detail-subdate">' + formatDisplayDate(selKey) + '</div>' : '') +
+            '</div>' +
             '<div class="day-detail-score' + (selStats.isStreakSecured ? ' is-secured' : '') + '">' + selBadgeText + '</div>' +
           '</div>' +
           selTasksHtml +
