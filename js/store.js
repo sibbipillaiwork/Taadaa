@@ -11,21 +11,23 @@
   var LEGACY_STORAGE_KEYS = ['tada_state_v1', 'krama_state_v1'];
 
   var QUICK_GOALS = [
-    { id: 'preset-study', title: 'Study Product', emoji: '' },
+    { id: 'preset-hydrate', title: 'Drink Water', emoji: '' },
     { id: 'preset-walk', title: 'Go for a Walk', emoji: '' },
-    { id: 'preset-read', title: 'Read a Book', emoji: '' },
-    { id: 'preset-pray', title: 'Pray', emoji: '' },
+    { id: 'preset-read', title: 'Read', emoji: '' },
+    { id: 'preset-meditate', title: 'Meditate', emoji: '' },
     { id: 'preset-workout', title: 'Workout', emoji: '' },
-    { id: 'preset-journal', title: 'Journal', emoji: '' }
+    { id: 'preset-journal', title: 'Journal', emoji: '' },
+    { id: 'preset-focus', title: 'Deep Work', emoji: '' },
+    { id: 'preset-sleep', title: 'Sleep Early', emoji: '' }
   ];
 
   var QUICK_FOCUSES = [
     'Consistent steps every single day',
-    'Product Prep',
     'Deep Work',
-    'Health & Movement',
-    'Mindfulness & Faith',
-    'Learning & Reading'
+    'Health & Fitness',
+    'Mindfulness',
+    'Learning & Reading',
+    'Better Sleep'
   ];
 
   var EMOJI_PALETTE = [

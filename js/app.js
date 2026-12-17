@@ -273,7 +273,7 @@
       '<div style="display:flex;flex-direction:column;gap:10px;">' +
         '<div class="chip-grid">' + presetChips + '</div>' +
         '<div class="custom-goal-row">' +
-          '<input id="' + prefix + '-motto" class="input-field" type="text" maxlength="50" placeholder="Add a custom focus (e.g., Product Prep)" value="' + escapeHtml(draftValue) + '" />' +
+          '<input id="' + prefix + '-motto" class="input-field" type="text" maxlength="50" placeholder="Add a custom focus (e.g., Deep Focus)" value="' + escapeHtml(draftValue) + '" />' +
           '<button type="button" class="add-goal-btn" id="' + prefix + '-add-focus" aria-label="Add focus">' + Icons.get('plus') + '</button>' +
         '</div>' +
         selectedTags +
