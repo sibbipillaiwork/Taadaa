@@ -1,11 +1,11 @@
-const CACHE_NAME = 'taadaa-pwa-v34';
+const CACHE_NAME = 'taadaa-pwa-v35';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './assets/icon-180.png',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
+  './assets/icon-180.png?v=3',
+  './assets/icon-192.png?v=3',
+  './assets/icon-512.png?v=3',
   './css/styles.css',
   './js/icons.js',
   './js/store.js',

@@ -5,7 +5,7 @@
     var s = size || 36;
     var r = Math.round(s * 0.24);
     return (
-      '<img src="./assets/icon-192.png" width="' + s + '" height="' + s + '" alt="" aria-hidden="true" ' +
+      '<img src="./assets/icon-192.png?v=3" width="' + s + '" height="' + s + '" alt="" aria-hidden="true" ' +
       'style="display:block;width:' + s + 'px;height:' + s + 'px;border-radius:' + r + 'px;object-fit:cover;" />'
     );
   }
