@@ -193,3 +193,19 @@ test('past calendar dates are strictly view-only and cannot be mutated', () => {
   assert.equal(toggleToday.justCompleted, true);
   assert.deepEqual(state.history['2026-12-17'].completedIds, ['g1']);
 });
+
+test('routines added today do not appear on earlier unlogged calendar dates, only today and future', () => {
+  const state = Store.createDefaultState();
+  state.profile = { name: 'Alex', motto: '', createdAt: '2026-12-17' };
+  Store.addGoal(state, 'Go for a Walk', '', '2026-12-17');
+  Store.addGoal(state, 'Journal', '', '2026-12-17');
+
+  const yesterdayStats = Store.getDayStats(state, '2026-12-16', '2026-12-17');
+  assert.deepEqual(yesterdayStats.goalSnapshot, {});
+
+  const todayStats = Store.getDayStats(state, '2026-12-17', '2026-12-17');
+  assert.equal(Object.keys(todayStats.goalSnapshot).length, 2);
+
+  const tomorrowStats = Store.getDayStats(state, '2026-12-18', '2026-12-17');
+  assert.equal(Object.keys(tomorrowStats.goalSnapshot).length, 2);
+});

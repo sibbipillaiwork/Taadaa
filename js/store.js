@@ -277,7 +277,9 @@
       isPerfect: isPerfect,
       neededForStreak: neededForStreak,
       note: snap ? snap.note || '' : '',
-      goalSnapshot: snap && snap.goalSnapshot ? snap.goalSnapshot : buildGoalSnapshot(state.goals)
+      goalSnapshot: (snap && snap.goalSnapshot)
+        ? snap.goalSnapshot
+        : (dateKey >= refToday ? buildGoalSnapshot(state.goals) : {})
     };
   }
 

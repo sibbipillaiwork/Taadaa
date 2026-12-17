@@ -647,6 +647,7 @@
       var isFuture = dateKey > todayKey;
       var isToday = dateKey === todayKey;
       var isSelected = dateKey === ui.selectedDateKey;
+      var isUnloggedPast = !isFuture && !isToday && !appState.history[dateKey];
       var stats = Store.getDayStats(appState, dateKey, todayKey);
 
       var ratio = !isFuture && stats.goalCount > 0 ? Math.min(1, stats.completedCount / stats.goalCount) : 0;
@@ -665,6 +666,7 @@
         '<button type="button" class="cal-ring-cell' + levelClass +
           (isToday ? ' is-today' : '') +
           (isSelected ? ' is-selected' : '') +
+          (isUnloggedPast ? ' is-unlogged' : '') +
           (isFuture ? ' is-future' : '') + '"' +
           (isFuture ? ' disabled aria-disabled="true"' : ' data-cal-day="' + dateKey + '"') +
           ' style="--ring-offset:' + targetOffset + ';--ring-delay:' + ringDelay + 'ms;--ring-color:' + ringColors.end + ';"' +
@@ -741,11 +743,13 @@
         '</div>'
       : '<div class="cal-sheet-empty">No habits logged for this day.</div>';
 
-    var selBadgeText = selStats.isPerfect
-      ? selStats.completedCount + ' of ' + selStats.goalCount + ' · Perfect'
-      : selStats.isStreakSecured
-        ? selStats.completedCount + ' of ' + selStats.goalCount + ' · Streak'
-        : selStats.completedCount + ' of ' + selStats.goalCount + ' · ' + selStats.roundedPercent + '%';
+    var selBadgeText = (!isTodaySelected && selTaskList.length === 0)
+      ? 'No routine'
+      : selStats.isPerfect
+        ? selStats.completedCount + ' of ' + selStats.goalCount + ' · Perfect'
+        : selStats.isStreakSecured
+          ? selStats.completedCount + ' of ' + selStats.goalCount + ' · Streak'
+          : selStats.completedCount + ' of ' + selStats.goalCount + ' · ' + selStats.roundedPercent + '%';
 
     var weekdayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
     var weekdaysHtml = weekdayLabels.map(function (lbl, idx) {
