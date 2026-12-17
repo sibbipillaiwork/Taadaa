@@ -20,10 +20,7 @@
     openProfileSection: null, // null | 'edit' | 'appearance' | 'install' | 'backup'
     exportMenuOpen: false,
     animateScreen: true,
-    onboardingStep: 1,
     onboardingName: '',
-    onboardingFocuses: [],
-    onboardingFocusDraft: '',
     onboardingGoals: [],
     onboardingEmoji: '',
     onboardingEmojiOpen: false,
@@ -284,143 +281,11 @@
     );
   }
 
-  /* Onboarding Rendering */
+  /* Onboarding Rendering (Single-Page Setup) */
   function renderOnboarding() {
     var root = document.getElementById('app-root');
     if (!root) return;
 
-    if (ui.onboardingStep === 1) {
-      var previewName = ui.onboardingName.trim() || 'Friend';
-      var greeting = getTimeGreeting(new Date());
-      var previewFocuses = ui.onboardingFocuses.slice();
-      if (ui.onboardingFocusDraft.trim()) {
-        addUniqueFocus(previewFocuses, ui.onboardingFocusDraft);
-      }
-      var previewMotto = previewFocuses.join(' · ');
-
-      root.innerHTML =
-        '<div class="onboarding-wrap screen-enter">' +
-          '<div class="onboarding-topbar">' +
-            '<div class="brand-lockup">' +
-              Icons.logo(34) +
-              '<span class="brand-lockup-name">Taadaa</span>' +
-            '</div>' +
-            '<span class="step-badge">Step 1 of 2</span>' +
-          '</div>' +
-          '<div class="onboarding-hero">' +
-            '<h2>Build your daily rhythm.</h2>' +
-            '<p>Small, repeatable steps compounded every day. Let\'s personalize your space.</p>' +
-          '</div>' +
-          '<div class="card" style="display:flex;flex-direction:column;gap:16px;">' +
-            '<div>' +
-              '<label class="field-label" for="ob-name">Your Name</label>' +
-              '<input id="ob-name" class="input-field" type="text" maxlength="32" placeholder="e.g., Alex" value="' + escapeHtml(ui.onboardingName) + '" autocomplete="given-name" />' +
-            '</div>' +
-            '<div>' +
-              '<label class="field-label" for="ob-motto">Daily Focus / Motto (Optional · Pick or Add Multiple)</label>' +
-              buildFocusFieldHtml(ui.onboardingFocuses, ui.onboardingFocusDraft, 'ob') +
-            '</div>' +
-            '<div class="greeting-preview">' +
-              '<div style="min-width:0;">' +
-                '<div>Preview: <strong id="ob-greeting-preview">' + greeting + ', ' + escapeHtml(previewName) + '</strong></div>' +
-                '<div class="greeting-preview-motto" id="ob-motto-preview"' + (previewMotto ? '' : ' hidden') + '></div>' +
-              '</div>' +
-              '<span class="preview-streak"><span class="inline-svg">' + Icons.get('flame') + '</span><span>0 Days</span></span>' +
-            '</div>' +
-            (ui.onboardingError ? '<div style="color:var(--danger);font-size:13px;font-weight:600;">' + escapeHtml(ui.onboardingError) + '</div>' : '') +
-          '</div>' +
-          '<div class="onboarding-footer">' +
-            '<button type="button" class="btn-primary" id="ob-next-btn">Continue to Routine</button>' +
-          '</div>' +
-        '</div>';
-
-      var nameInput = document.getElementById('ob-name');
-      var mottoInput = document.getElementById('ob-motto');
-      var previewEl = document.getElementById('ob-greeting-preview');
-      var mottoPreviewEl = document.getElementById('ob-motto-preview');
-
-      function updateMottoPreview() {
-        var list = ui.onboardingFocuses.slice();
-        if (ui.onboardingFocusDraft.trim()) {
-          addUniqueFocus(list, ui.onboardingFocusDraft);
-        }
-        var text = list.join(' · ');
-        if (text) {
-          mottoPreviewEl.textContent = '“' + text + '”';
-          mottoPreviewEl.hidden = false;
-        } else {
-          mottoPreviewEl.textContent = '';
-          mottoPreviewEl.hidden = true;
-        }
-      }
-      updateMottoPreview();
-
-      nameInput.addEventListener('input', function () {
-        ui.onboardingName = nameInput.value;
-        ui.onboardingError = '';
-        previewEl.textContent = greeting + ', ' + (ui.onboardingName.trim() || 'Friend');
-      });
-
-      mottoInput.addEventListener('input', function () {
-        ui.onboardingFocusDraft = mottoInput.value;
-        updateMottoPreview();
-      });
-
-      function addOnboardingFocus() {
-        if (addUniqueFocus(ui.onboardingFocuses, ui.onboardingFocusDraft)) {
-          ui.onboardingFocusDraft = '';
-          renderOnboarding();
-          var el = document.getElementById('ob-motto');
-          if (el) el.focus();
-        } else if (ui.onboardingFocusDraft.trim()) {
-          ui.onboardingFocusDraft = '';
-          renderOnboarding();
-        }
-      }
-
-      document.getElementById('ob-add-focus').addEventListener('click', addOnboardingFocus);
-      mottoInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          addOnboardingFocus();
-        }
-      });
-
-      root.querySelectorAll('[data-ob-focus-preset]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          toggleFocusInList(ui.onboardingFocuses, btn.getAttribute('data-ob-focus-preset'));
-          renderOnboarding();
-        });
-      });
-
-      root.querySelectorAll('[data-ob-focus-remove]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var idx = Number(btn.getAttribute('data-ob-focus-remove'));
-          ui.onboardingFocuses.splice(idx, 1);
-          renderOnboarding();
-        });
-      });
-
-      document.getElementById('ob-next-btn').addEventListener('click', function () {
-        if (!ui.onboardingName.trim()) {
-          ui.onboardingError = 'Please enter your name to continue.';
-          renderOnboarding();
-          var el = document.getElementById('ob-name');
-          if (el) el.focus();
-          return;
-        }
-        if (ui.onboardingFocusDraft.trim()) {
-          addUniqueFocus(ui.onboardingFocuses, ui.onboardingFocusDraft);
-          ui.onboardingFocusDraft = '';
-        }
-        ui.onboardingError = '';
-        ui.onboardingStep = 2;
-        renderOnboarding();
-      });
-      return;
-    }
-
-    // Step 2 — Set Your Routine
     var selectedTitles = {};
     for (var i = 0; i < ui.onboardingGoals.length; i++) {
       selectedTitles[ui.onboardingGoals[i].title.toLowerCase()] = true;
@@ -455,23 +320,37 @@
       : '<div class="card" style="text-align:center;color:var(--text-muted);font-size:13.5px;">Tap quick-add pills above or add your own custom habit below.</div>';
 
     var count = ui.onboardingGoals.length;
+    var hasName = ui.onboardingName.trim().length > 0;
     var canLaunch = count >= 2;
-    var hintText = canLaunch
-      ? count + ' daily habits ready · 50% daily secures your streak'
-      : 'Add ' + (2 - count) + ' more goal' + (2 - count === 1 ? '' : 's') + ' to launch (minimum 2)';
+    function getOnboardingHint(nameReady, goalCount) {
+      if (goalCount < 2) {
+        return 'Add ' + (2 - goalCount) + ' more goal' + (2 - goalCount === 1 ? '' : 's') + ' to launch (minimum 2)';
+      }
+      if (!nameReady) {
+        return 'Enter your name above to launch';
+      }
+      return goalCount + ' daily habits ready · 50% daily secures your streak';
+    }
+    var hintText = getOnboardingHint(hasName, count);
 
     root.innerHTML =
       '<div class="onboarding-wrap screen-enter">' +
         '<div class="onboarding-topbar">' +
-          '<button type="button" class="btn-secondary" id="ob-back-btn" style="min-height:36px;padding:6px 12px;font-size:13px;">' +
-            '<span style="width:16px;height:16px;display:inline-flex;">' + Icons.get('chevronLeft') + '</span>' +
-            'Back' +
-          '</button>' +
-          '<span class="step-badge">Step 2 of 2</span>' +
+          '<div class="brand-lockup">' +
+            Icons.logo(34) +
+            '<span class="brand-lockup-name">Taadaa</span>' +
+          '</div>' +
         '</div>' +
         '<div class="onboarding-hero">' +
-          '<h2>Set your routine.</h2>' +
-          '<p>Choose at least 2 daily goals. You can refine or reorder them anytime.</p>' +
+          '<h2>Build your daily rhythm.</h2>' +
+          '<p>Enter your name and set at least 2 daily habits to get started.</p>' +
+        '</div>' +
+        '<div class="card" style="display:flex;flex-direction:column;gap:10px;">' +
+          '<div>' +
+            '<label class="field-label" for="ob-name">Your Name</label>' +
+            '<input id="ob-name" class="input-field" type="text" maxlength="32" placeholder="e.g., Alex" value="' + escapeHtml(ui.onboardingName) + '" autocomplete="given-name" />' +
+          '</div>' +
+          (ui.onboardingError ? '<div id="ob-error-msg" style="color:var(--danger);font-size:13px;font-weight:600;">' + escapeHtml(ui.onboardingError) + '</div>' : '') +
         '</div>' +
         '<div>' +
           '<span class="field-label">Quick Add</span>' +
@@ -494,13 +373,22 @@
         '</div>' +
         '<div class="onboarding-footer">' +
           '<button type="button" class="btn-primary" id="ob-launch-btn"' + (canLaunch ? '' : ' disabled') + '>Launch Taadaa</button>' +
-          '<div class="onboarding-hint">' + hintText + '</div>' +
+          '<div class="onboarding-hint" id="ob-hint-text">' + hintText + '</div>' +
         '</div>' +
       '</div>';
 
-    document.getElementById('ob-back-btn').addEventListener('click', function () {
-      ui.onboardingStep = 1;
-      renderOnboarding();
+    var nameInput = document.getElementById('ob-name');
+    var hintEl = document.getElementById('ob-hint-text');
+    nameInput.addEventListener('input', function () {
+      ui.onboardingName = nameInput.value;
+      if (ui.onboardingError && ui.onboardingName.trim()) {
+        ui.onboardingError = '';
+        var errEl = document.getElementById('ob-error-msg');
+        if (errEl) errEl.remove();
+      }
+      if (hintEl) {
+        hintEl.textContent = getOnboardingHint(ui.onboardingName.trim().length > 0, ui.onboardingGoals.length);
+      }
     });
 
     root.querySelectorAll('[data-preset-title]').forEach(function (btn) {
@@ -568,12 +456,20 @@
     });
 
     document.getElementById('ob-launch-btn').addEventListener('click', function () {
+      if (!ui.onboardingName.trim()) {
+        ui.onboardingError = 'Please enter your name to launch.';
+        renderOnboarding();
+        var el = document.getElementById('ob-name');
+        if (el) el.focus();
+        return;
+      }
       if (ui.onboardingGoals.length < 2) return;
+      ui.onboardingError = '';
       todayKey = Store.toDateKey(new Date());
       appState.profile = {
         name: ui.onboardingName.trim(),
-        motto: ui.onboardingFocuses.join(' · '),
-        focuses: ui.onboardingFocuses.slice(),
+        motto: '',
+        focuses: [],
         createdAt: todayKey
       };
       appState.goals = ui.onboardingGoals.map(function (g) {
@@ -1567,11 +1463,11 @@
               appState = Store.createDefaultState();
               appState.settings.theme = currentTheme;
               Store.saveState(appState);
-              ui.onboardingStep = 1;
               ui.onboardingName = '';
-              ui.onboardingFocuses = [];
-              ui.onboardingFocusDraft = '';
               ui.onboardingGoals = [];
+              ui.onboardingEmoji = '';
+              ui.onboardingCustomTitle = '';
+              ui.onboardingError = '';
               ui.openProfileSection = null;
               closeSheet();
               renderOnboarding();
