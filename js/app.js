@@ -29,6 +29,7 @@
     calendarYear: now.getFullYear(),
     calendarMonth: now.getMonth(),
     selectedDateKey: todayKey,
+    calendarSheetOpen: true,
     isStandalone: Boolean(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone)
   };
 
@@ -757,9 +758,32 @@
     }).join('');
 
     var anim = ui.animateScreen;
+    var sheetVisible = ui.calendarSheetOpen !== false;
+    var sheetHtml = sheetVisible
+      ? '<section class="cal-sheet-zone' + (anim ? ' anim-stagger-3' : '') + '" aria-label="Selected day snapshot">' +
+          '<button type="button" class="cal-sheet-handle-btn" id="cal-sheet-handle" aria-label="Hide day details" title="Hide day details">' +
+            '<span class="cal-sheet-handle" aria-hidden="true"></span>' +
+          '</button>' +
+          '<div class="day-detail-top">' +
+            '<div>' +
+              '<div class="day-detail-date">' + (isTodaySelected ? 'Today' : formatDisplayDate(selKey)) + (!isTodaySelected ? ' <span class="view-only-tag">View only</span>' : '') + '</div>' +
+              (isTodaySelected ? '<div class="day-detail-subdate">' + formatDisplayDate(selKey) + '</div>' : '') +
+            '</div>' +
+            '<div class="day-detail-actions">' +
+              '<div class="day-detail-score' + (selStats.isStreakSecured ? ' is-secured' : '') + '">' + selBadgeText + '</div>' +
+              '<button type="button" class="cal-sheet-close-btn" id="cal-sheet-close" aria-label="Hide bottom popup" title="Hide">' + Icons.get('x') + '</button>' +
+            '</div>' +
+          '</div>' +
+          selTasksHtml +
+          (selStats.note
+            ? '<div class="day-detail-note"><strong>Reflection:</strong> ' + escapeHtml(selStats.note) + '</div>'
+            : '') +
+        '</section>'
+      : '';
+
     return (
       '<div class="screen-scroll cal-screen-scroll' + (anim ? ' screen-enter' : '') + '">' +
-        '<section class="cal-hero-zone" aria-label="Monthly calendar">' +
+        '<section class="cal-hero-zone' + (!sheetVisible ? ' is-sheet-hidden' : '') + '" aria-label="Monthly calendar">' +
           '<div class="cal-hero-top">' +
             '<h1 class="cal-hero-title">Calendar</h1>' +
             '<div class="cal-hero-stats">' +
@@ -785,22 +809,18 @@
           '<div class="cal-legend">' +
             '<span class="legend-item"><span>20%</span><span class="legend-gradient-pill" aria-hidden="true"></span><span>100%</span></span>' +
           '</div>' +
-        '</section>' +
 
-        '<section class="cal-sheet-zone' + (anim ? ' anim-stagger-3' : '') + '" aria-label="Selected day snapshot">' +
-          '<div class="cal-sheet-handle" aria-hidden="true"></div>' +
-          '<div class="day-detail-top">' +
-            '<div>' +
-              '<div class="day-detail-date">' + (isTodaySelected ? 'Today' : formatDisplayDate(selKey)) + (!isTodaySelected ? ' <span class="view-only-tag">View only</span>' : '') + '</div>' +
-              (isTodaySelected ? '<div class="day-detail-subdate">' + formatDisplayDate(selKey) + '</div>' : '') +
-            '</div>' +
-            '<div class="day-detail-score' + (selStats.isStreakSecured ? ' is-secured' : '') + '">' + selBadgeText + '</div>' +
-          '</div>' +
-          selTasksHtml +
-          (selStats.note
-            ? '<div class="day-detail-note"><strong>Reflection:</strong> ' + escapeHtml(selStats.note) + '</div>'
+          (!sheetVisible
+            ? '<div class="cal-reopen-wrap">' +
+                '<button type="button" class="cal-reopen-btn" id="cal-sheet-show">' +
+                  '<span>Show ' + (isTodaySelected ? 'Today' : formatDisplayDate(selKey)) + '</span>' +
+                  '<span class="inline-svg">' + Icons.get('chevronUp') + '</span>' +
+                '</button>' +
+              '</div>'
             : '') +
         '</section>' +
+
+        sheetHtml +
       '</div>'
     );
   }
@@ -850,6 +870,30 @@
         ui.calendarYear = todayObj.getFullYear();
         ui.calendarMonth = todayObj.getMonth();
         ui.selectedDateKey = todayKey;
+        ui.calendarSheetOpen = true;
+        renderMainApp();
+      });
+    }
+
+    var hideHandleBtn = document.getElementById('cal-sheet-handle');
+    var hideCloseBtn = document.getElementById('cal-sheet-close');
+    var showSheetBtn = document.getElementById('cal-sheet-show');
+
+    if (hideHandleBtn) {
+      hideHandleBtn.addEventListener('click', function () {
+        ui.calendarSheetOpen = false;
+        renderMainApp();
+      });
+    }
+    if (hideCloseBtn) {
+      hideCloseBtn.addEventListener('click', function () {
+        ui.calendarSheetOpen = false;
+        renderMainApp();
+      });
+    }
+    if (showSheetBtn) {
+      showSheetBtn.addEventListener('click', function () {
+        ui.calendarSheetOpen = true;
         renderMainApp();
       });
     }
@@ -857,6 +901,7 @@
     container.querySelectorAll('[data-cal-day]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         ui.selectedDateKey = btn.getAttribute('data-cal-day');
+        ui.calendarSheetOpen = true;
         renderMainApp();
       });
     });

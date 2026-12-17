@@ -1501,6 +1501,12 @@ textarea:focus-visible {
   padding: calc(18px + var(--safe-top)) 18px 26px;
 }
 
+.cal-hero-zone.is-sheet-hidden {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .cal-hero-top {
   display: flex;
   align-items: center;
@@ -1758,12 +1764,21 @@ textarea:focus-visible {
   background: #E7D8C3;
 }
 
+.cal-sheet-handle-btn {
+  width: 100%;
+  padding: 2px 0 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
 .cal-sheet-handle {
   width: 38px;
   height: 4px;
   border-radius: var(--radius-pill);
   background: #C6B7A2;
-  margin: 0 auto 2px;
+  display: block;
 }
 
 [data-theme="dark"] .cal-sheet-handle {
@@ -1775,6 +1790,63 @@ textarea:focus-visible {
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
+}
+
+.day-detail-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cal-sheet-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(198, 183, 162, 0.42);
+  color: #531B24;
+  transition: background var(--transition-fast);
+}
+
+.cal-sheet-close-btn:hover {
+  background: #C6B7A2;
+}
+
+.cal-sheet-close-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cal-reopen-wrap {
+  margin-top: auto;
+  padding-top: 18px;
+  display: flex;
+  justify-content: center;
+}
+
+.cal-reopen-btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: #E7D8C3;
+  color: #531B24;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.cal-reopen-btn:hover {
+  opacity: 0.92;
+}
+
+.cal-reopen-btn:active {
+  transform: scale(0.97);
 }
 
 .day-detail-date {
