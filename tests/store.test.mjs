@@ -156,3 +156,40 @@ test('CSV export and import round-trips profile, emojis, commas/quotes, and snap
   assert.equal(restored.history['2026-12-17'].completedIds.length, 1);
   assert.equal(restored.history['2026-12-17'].goalCount, 2);
 });
+
+test('past calendar dates are strictly view-only and cannot be mutated', () => {
+  const state = Store.createDefaultState();
+  state.profile = { name: 'Sibbiraj', focuses: ['Product Prep'] };
+  state.goals = [
+    { id: 'g1', title: 'Read', emoji: '📖' },
+    { id: 'g2', title: 'Walk', emoji: '🚶' },
+  ];
+  state.history['2026-12-16'] = {
+    goalCount: 2,
+    completedIds: ['g1'],
+    goalSnapshot: {
+      g1: { title: 'Read', emoji: '📖' },
+      g2: { title: 'Walk', emoji: '🚶' },
+    },
+    note: 'Locked yesterday note',
+  };
+
+  const togglePast = Store.toggleTaskForDay(state, '2026-12-16', 'g2', '2026-12-17');
+  assert.equal(togglePast.readOnly, true);
+  assert.equal(togglePast.justCompleted, false);
+  assert.deepEqual(state.history['2026-12-16'].completedIds, ['g1']);
+
+  const toggleUnloggedPast = Store.toggleTaskForDay(state, '2026-12-15', 'g1', '2026-12-17');
+  assert.equal(toggleUnloggedPast.readOnly, true);
+  assert.equal(state.history['2026-12-15'], undefined);
+
+  Store.setNoteForDay(state, '2026-12-16', 'Attempted edit', '2026-12-17');
+  assert.equal(state.history['2026-12-16'].note, 'Locked yesterday note');
+
+  Store.setNoteForDay(state, '2026-12-15', 'Attempted new note', '2026-12-17');
+  assert.equal(state.history['2026-12-15'], undefined);
+
+  const toggleToday = Store.toggleTaskForDay(state, '2026-12-17', 'g1', '2026-12-17');
+  assert.equal(toggleToday.justCompleted, true);
+  assert.deepEqual(state.history['2026-12-17'].completedIds, ['g1']);
+});

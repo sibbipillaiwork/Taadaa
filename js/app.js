@@ -849,21 +849,18 @@
 
     // Selected day details
     var selKey = ui.selectedDateKey;
+    var isTodaySelected = selKey === todayKey;
     var selStats = Store.getDayStats(appState, selKey, todayKey);
     var selSnapIds = Object.keys(selStats.goalSnapshot || {});
     var selTaskList = [];
 
-    if (selKey === todayKey) {
+    if (isTodaySelected) {
       selTaskList = appState.goals.map(function (g) {
         return { id: g.id, title: g.title, emoji: g.emoji };
       });
     } else if (selSnapIds.length > 0) {
       selTaskList = selSnapIds.map(function (id) {
         return { id: id, title: selStats.goalSnapshot[id].title, emoji: selStats.goalSnapshot[id].emoji };
-      });
-    } else {
-      selTaskList = appState.goals.map(function (g) {
-        return { id: g.id, title: g.title, emoji: g.emoji };
       });
     }
 
@@ -873,6 +870,17 @@
           orderedSelTasks.map(function (g) {
             var done = selStats.completedIds.indexOf(g.id) !== -1;
             var marker = renderGoalMarker(g.emoji);
+            if (!isTodaySelected) {
+              return (
+                '<div class="task-row is-readonly' + (done ? ' is-done' : '') + '">' +
+                  '<span class="task-left">' +
+                    marker +
+                    '<span class="task-title">' + escapeHtml(g.title) + '</span>' +
+                  '</span>' +
+                  '<span class="task-check-circle">' + Icons.get('check') + '</span>' +
+                '</div>'
+              );
+            }
             return (
               '<button type="button" class="task-row' + (done ? ' is-done' : '') + '" data-cal-toggle="' + escapeHtml(g.id) + '" aria-pressed="' + (done ? 'true' : 'false') + '">' +
                 '<span class="task-left">' +
@@ -884,7 +892,7 @@
             );
           }).join('') +
         '</div>'
-      : '<div style="font-size:13px;color:var(--text-muted);padding:12px;">No goals recorded for this day.</div>';
+      : '<div class="card" style="font-size:13px;color:var(--text-muted);text-align:center;">No habits logged for this day.</div>';
 
     var selBadgeText = selStats.isPerfect
       ? selStats.completedCount + ' of ' + selStats.goalCount + ' · Perfect'
@@ -943,7 +951,7 @@
 
         '<section class="day-detail-section' + (anim ? ' anim-stagger-3' : '') + '" aria-label="Selected day snapshot">' +
           '<div class="day-detail-top">' +
-            '<div class="day-detail-date">' + formatDisplayDate(selKey) + '</div>' +
+            '<div class="day-detail-date">' + formatDisplayDate(selKey) + (!isTodaySelected ? ' <span class="view-only-tag">View only</span>' : '') + '</div>' +
             '<div class="day-detail-score' + (selStats.isStreakSecured ? ' is-secured' : '') + '">' + selBadgeText + '</div>' +
           '</div>' +
           selTasksHtml +
@@ -1013,7 +1021,7 @@
 
     container.querySelectorAll('[data-cal-toggle]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        if (ui.selectedDateKey > todayKey) return;
+        if (ui.selectedDateKey !== todayKey) return;
         var goalId = btn.getAttribute('data-cal-toggle');
         Store.toggleTaskForDay(appState, ui.selectedDateKey, goalId, todayKey);
         Store.saveState(appState);

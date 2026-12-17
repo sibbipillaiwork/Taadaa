@@ -452,18 +452,17 @@
 
   function toggleTaskForDay(state, dateKey, goalId, todayKey) {
     var refToday = todayKey || toDateKey(new Date());
-    if (dateKey === refToday) {
-      syncTodaySnapshot(state, refToday);
-    } else if (!state.history[dateKey]) {
-      // Allow retroactive logging on an unrecorded past day in the month without distorting future/other days
-      var denom = getDayDenominator(state, dateKey, refToday);
-      state.history[dateKey] = {
-        goalCount: denom || state.goals.length,
-        completedIds: [],
-        note: '',
-        goalSnapshot: buildGoalSnapshot(state.goals)
+    if (dateKey !== refToday) {
+      var readStats = getDayStats(state, dateKey, refToday);
+      return {
+        justCompleted: false,
+        readOnly: true,
+        beforeStats: readStats,
+        afterStats: readStats
       };
     }
+
+    syncTodaySnapshot(state, refToday);
 
     var snap = state.history[dateKey];
     var beforeStats = getDayStats(state, dateKey, refToday);
@@ -489,17 +488,8 @@
 
   function setNoteForDay(state, dateKey, note, todayKey) {
     var refToday = todayKey || toDateKey(new Date());
-    if (dateKey === refToday) {
-      syncTodaySnapshot(state, refToday);
-    } else if (!state.history[dateKey]) {
-      var denom = getDayDenominator(state, dateKey, refToday);
-      state.history[dateKey] = {
-        goalCount: denom || state.goals.length,
-        completedIds: [],
-        note: '',
-        goalSnapshot: buildGoalSnapshot(state.goals)
-      };
-    }
+    if (dateKey !== refToday) return;
+    syncTodaySnapshot(state, refToday);
     state.history[dateKey].note = String(note || '');
   }
 
