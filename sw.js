@@ -1,4 +1,4 @@
-const CACHE_NAME = 'taadaa-pwa-v26';
+const CACHE_NAME = 'taadaa-pwa-v27';
 const ASSETS = [
   './',
   './index.html',
