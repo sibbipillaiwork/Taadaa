@@ -71,29 +71,29 @@
   }
 
   /**
-   * Maps completion ratio (0..1) along Lavender (<= 20%) -> Lilac (60%) -> Purple (100%).
+   * Maps completion ratio (0..1) across the warm Oxblood/Champagne palette.
    */
   function getCompletionStops(ratio) {
     var isLight = appState.settings.theme === 'light';
-    var lavender = isLight ? [196, 181, 253] : [221, 214, 254]; // 20%
-    var lilac = isLight ? [147, 51, 234] : [168, 85, 247];      // 60%
-    var purple = isLight ? [109, 40, 217] : [124, 58, 237];     // 100%
+    var low = isLight ? [198, 183, 162] : [198, 183, 162];   // 20%: #C6B7A2
+    var mid = isLight ? [106, 41, 49] : [231, 216, 195];     // 60%: #6A2931 (light) / #E7D8C3 (dark)
+    var high = isLight ? [83, 27, 36] : [243, 236, 226];     // 100%: #531B24 (light) / #F3ECE2 (dark)
 
     var r = Math.max(0, Math.min(1, ratio));
-    var startColor = lerpRgb(lavender, lavender, 0);
+    var startColor = lerpRgb(low, low, 0);
     var endColor;
     if (r <= 0.2) {
       endColor = startColor;
     } else if (r <= 0.6) {
-      endColor = lerpRgb(lavender, lilac, (r - 0.2) / 0.4);
+      endColor = lerpRgb(low, mid, (r - 0.2) / 0.4);
     } else {
-      endColor = lerpRgb(lilac, purple, (r - 0.6) / 0.4);
+      endColor = lerpRgb(mid, high, (r - 0.6) / 0.4);
     }
     return {
       start: startColor,
-      mid: r > 0.6 ? lerpRgb(lilac, lilac, 0) : endColor,
+      mid: r > 0.6 ? lerpRgb(mid, mid, 0) : endColor,
       end: endColor,
-      cssGradient: 'linear-gradient(90deg, ' + startColor + ' 0%, ' + (r > 0.6 ? lerpRgb(lilac, lilac, 0) + ' 55%, ' : '') + endColor + ' 100%)'
+      cssGradient: 'linear-gradient(90deg, ' + startColor + ' 0%, ' + (r > 0.6 ? lerpRgb(mid, mid, 0) + ' 55%, ' : '') + endColor + ' 100%)'
     };
   }
 
@@ -102,7 +102,7 @@
     document.documentElement.setAttribute('data-theme', mode);
     var meta = document.getElementById('theme-color-meta');
     if (meta) {
-      meta.setAttribute('content', mode === 'light' ? '#F4F2FA' : '#0D0B14');
+      meta.setAttribute('content', mode === 'light' ? '#F3ECE2' : '#2D0F15');
     }
     appState.settings.theme = mode;
     Store.saveState(appState);
@@ -783,7 +783,7 @@
           '<div class="cal-grid">' + cells.join('') + '</div>' +
 
           '<div class="cal-legend">' +
-            '<span class="legend-item"><span>20% Lavender</span><span class="legend-gradient-pill" aria-hidden="true"></span><span>100% Purple</span></span>' +
+            '<span class="legend-item"><span>20%</span><span class="legend-gradient-pill" aria-hidden="true"></span><span>100%</span></span>' +
           '</div>' +
         '</section>' +
 
